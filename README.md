@@ -1,71 +1,58 @@
-import java.util.*;
-import java.io.*;
-
-public class StockPortfolioTracker {
-
-    public static void main(String[] args) {
-
-        // Hardcoded dictionary of stock prices
-        Map<String, Double> stockPrices = new HashMap<>();
-        stockPrices.put("AAPL", 180.0);
-        stockPrices.put("TSLA", 250.0);
-        stockPrices.put("GOOGL", 140.0);
-        stockPrices.put("AMZN", 130.0);
-        stockPrices.put("MSFT", 320.0);
-
-        Scanner scanner = new Scanner(System.in);
-        double totalInvestment = 0.0;
-
-        System.out.println("=== Stock Portfolio Tracker ===");
-
-        while (true) {
-            System.out.print("\nEnter stock symbol (or type 'done' to finish): ");
-            String stock = scanner.next().toUpperCase();
-
-            if (stock.equals("DONE")) {
-                break;
-            }
-
-            if (!stockPrices.containsKey(stock)) {
-                System.out.println("❌ Stock not found in price list.");
-                continue;
-            }
-
-            System.out.print("Enter quantity: ");
-            int quantity = scanner.nextInt();
-
-            double price = stockPrices.get(stock);
-            double investment = price * quantity;
-
-            System.out.println("Added: " + stock + " x " + quantity + " @ $" + price);
-            totalInvestment += investment;
-        }
-
-        // Display Result
-        System.out.println("\n==============================");
-        System.out.println("Total Investment: $" + totalInvestment);
-        System.out.println("==============================");
-
-        // Ask to save results
-        System.out.print("Save result to a text file? (yes/no): ");
-        String save = scanner.next().toLowerCase();
-
-        if (save.equals("yes")) {
-            saveToFile(totalInvestment);
-            System.out.println("💾 Saved to portfolio_result.txt");
-        }
-
-        scanner.close();
-    }
-
-    // Save total investment to a .txt file
-    public static void saveToFile(double total) {
-        try {
-            FileWriter writer = new FileWriter("portfolio_result.txt");
-            writer.write("Total Investment: $" + total);
-            writer.close();
-        } catch (IOException e) {
-            System.out.println("Error writing to file.");
-        }
-    }
+# Hardcoded dictionary of stock prices
+stock_prices = {
+    "AAPL": 180,
+    "TSLA": 250,
+    "GOOGL": 140,
+    "AMZN": 130,
+    "MSFT": 320
 }
+
+total_investment = 0
+portfolio = {}
+
+print("=== Stock Portfolio Tracker ===")
+print("Type 'done' when finished.\n")
+
+while True:
+    stock = input("Enter stock symbol (AAPL, TSLA, etc.): ").upper()
+
+    if stock == "DONE":
+        break
+
+    if stock not in stock_prices:
+        print("❌ Stock not found in price list!")
+        continue
+
+    try:
+        quantity = int(input("Enter quantity: "))
+    except ValueError:
+        print("Please enter a valid number.")
+        continue
+
+    cost = stock_prices[stock] * quantity
+    total_investment += cost
+    portfolio[stock] = portfolio.get(stock, 0) + quantity
+
+    print(f"Added {quantity} shares of {stock} @ ${stock_prices[stock]} each.\n")
+
+# Display results
+print("\n==============================")
+print("Your Portfolio:")
+for stock, qty in portfolio.items():
+    print(f"{stock}: {qty} shares")
+
+print("------------------------------")
+print(f"Total Investment Value: ${total_investment}")
+print("==============================\n")
+
+# Optional: Save to file
+save = input("Save result to a text file? (yes/no): ").lower()
+
+if save == "yes":
+    with open("portfolio_result.txt", "w") as file:
+        file.write("=== Portfolio Summary ===\n")
+        for stock, qty in portfolio.items():
+            file.write(f"{stock}: {qty} shares\n")
+        file.write(f"\nTotal Investment: ${total_investment}\n")
+
+    print("💾 Saved to portfolio_result.txt")
